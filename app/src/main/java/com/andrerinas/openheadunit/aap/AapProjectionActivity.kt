@@ -247,6 +247,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     /** The "Night overlay while locked" setting, read when the lock state is, not on every touch event. */
     private var nightOverlayWhileLockedOn = false
     private var dimmerView: ProjectionDimmerView? = null
+    /** This unit's battery and the lock button, in the top corner. */
+    private var projectionHud: ProjectionHud? = null
     private val performanceOverlay by lazy {
         PerformanceOverlay(
             settings,
@@ -1448,6 +1450,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             }
         }
         placeDimmer()
+        projectionHud = ProjectionHud(this).also { it.attachTo(container) }
         // The overlay is built hidden, so one lost to a recreation counts as closed.
         commManager.dimState.resumeAfterOverlay()
         // A screen rebuilt on a locked unit goes back to the locked unit's view.
@@ -1560,11 +1563,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     override fun onStart() {
         super.onStart()
+        projectionHud?.start()
         watchdogHandler.removeCallbacks(releaseDecoderAfterCoverRunnable)
     }
 
     override fun onStop() {
         super.onStop()
+        projectionHud?.stop()
         AppLog.i("AapProjectionActivity: onStop")
         if (com.andrerinas.openheadunit.main.LauncherProjectionResumePolicy.shouldMarkCoveredOnStop(
                 isFinishing = isFinishing,
@@ -3486,6 +3491,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         projectionView.addCallback(this)
         placeDimmer()
         performanceOverlay.bringToFront()
+        // A rebuilt video view lands on top of the stack; the pill stays above it.
+        projectionHud?.view?.bringToFront()
         nightOverlay?.takeIf { it.visibility == View.VISIBLE }?.bringToFront()
     }
 

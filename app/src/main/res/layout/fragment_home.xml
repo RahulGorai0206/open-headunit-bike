@@ -95,6 +95,19 @@
                     android:layout_height="0dp"
                     android:layout_weight="1" />
 
+                <!-- Disconnect all: stops the search and switches WiFi and Bluetooth off. Last in
+                     the list, so it sits right above All. -->
+                <LinearLayout
+                    android:id="@+id/disconnect_all_button"
+                    style="@style/HomeTile">
+                    <ImageView
+                        style="@style/HomeTileIcon"
+                        app:srcCompat="@drawable/ic_radios_off_white" />
+                    <com.andrerinas.openheadunit.view.WordFitTextView
+                        style="@style/HomeTileLabel.Wrap"
+                        android:text="@string/home_tile_disconnect_all" />
+                </LinearLayout>
+
             </LinearLayout>
 
         </ScrollView>

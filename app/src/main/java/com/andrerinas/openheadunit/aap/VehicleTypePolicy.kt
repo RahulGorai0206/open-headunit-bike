@@ -22,6 +22,12 @@ object VehicleTypePolicy {
     /** Android Auto's VEHICLE_TYPE_MOTORCYCLE. */
     const val MOTORCYCLE = 3
 
+    /**
+     * What a fresh install announces before the user picks. This fork is for two-wheelers, and the
+     * phone chooses its routes by the announced type, so it starts as a motorcycle.
+     */
+    const val DEFAULT = MOTORCYCLE
+
     /** The types a user can choose, in the order the picker shows them. */
     val SELECTABLE = listOf(CAR, TRUCK, MOTORCYCLE)
 

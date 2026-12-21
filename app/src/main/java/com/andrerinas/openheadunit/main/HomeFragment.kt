@@ -68,6 +68,8 @@ import com.andrerinas.openheadunit.utils.HomeUiHelper
 import com.andrerinas.openheadunit.utils.ProjectionHealthPolicy
 import com.andrerinas.openheadunit.utils.ProjectionHealthStore
 import com.andrerinas.openheadunit.utils.ToastUtils
+import com.andrerinas.openheadunit.utils.RadioShutdown
+import com.andrerinas.openheadunit.utils.RadioShutdownPolicy
 import com.google.android.material.button.MaterialButton
 import com.andrerinas.openheadunit.utils.VpnControl
 import com.andrerinas.openheadunit.connection.self.SelfLaunchPath
@@ -128,6 +130,7 @@ class HomeFragment : Fragment() {
     private var sidebarAppsButton: View? = null
     private var primaryAction: View? = null
     private var primaryCancel: View? = null
+    private var disconnectAllButton: View? = null
     private lateinit var favoriteSlots: List<View>
     private var decision: HomePrimaryPolicy.Decision? = null
     private var cachedPalette: HomeUiHelper.Palette? = null
@@ -234,6 +237,7 @@ class HomeFragment : Fragment() {
         sidebarAppsButton = container.findViewById(R.id.sidebar_apps_button)
         primaryAction = container.findViewById(R.id.home_primary_action)
         primaryCancel = container.findViewById(R.id.home_primary_cancel)
+        disconnectAllButton = container.findViewById(R.id.disconnect_all_button)
         favoriteSlots = HomeUiHelper.favoriteSlotIds.mapNotNull { container.findViewById(it) }
         pageCount = 1
         widgetRowOverflows = false
@@ -651,6 +655,53 @@ class HomeFragment : Fragment() {
             cancelAutoConnectCountdown()
         } else {
             (activity as? MainActivity)?.cancelBringUp("home Cancel")
+        }
+    }
+
+    /**
+     * Disconnect all: stop whatever search or countdown is running, then switch WiFi and Bluetooth
+     * off ([RadioShutdown]). Without root or local ADB the system panel opens for the user to do it.
+     */
+    private fun onDisconnectAllClicked() {
+        AppLog.i("HomeFragment: Disconnect all pressed")
+        if (decision?.status == HomePrimaryPolicy.Status.RECONNECTING) cancelAutoConnectCountdown()
+        if (AapService.instance != null) {
+            (activity as? MainActivity)?.cancelBringUp("home Disconnect all")
+        }
+        val appContext = requireContext().applicationContext
+        disconnectAllButton?.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            val outcome = try {
+                RadioShutdown.switchOff(appContext)
+            } finally {
+                disconnectAllButton?.isEnabled = true
+            }
+            val ctx = context ?: return@launch
+            when (outcome) {
+                is RadioShutdownPolicy.Outcome.AllOff ->
+                    ToastUtils.showToast(ctx, getString(R.string.home_disconnect_all_done), Toast.LENGTH_SHORT, force = true)
+                is RadioShutdownPolicy.Outcome.StillOn -> {
+                    val names = outcome.radios.joinToString(", ") {
+                        if (it == RadioShutdownPolicy.Radio.WIFI) "WiFi" else "Bluetooth"
+                    }
+                    ToastUtils.showToast(ctx, getString(R.string.home_disconnect_all_partly, names), Toast.LENGTH_LONG, force = true)
+                    openRadioPanel(ctx)
+                }
+                is RadioShutdownPolicy.Outcome.NoRoute -> {
+                    ToastUtils.showToast(ctx, getString(R.string.home_disconnect_all_manual), Toast.LENGTH_LONG, force = true)
+                    openRadioPanel(ctx)
+                }
+            }
+        }
+    }
+
+    /** The system's own switches, for when this app may not flip them itself. */
+    private fun openRadioPanel(ctx: Context) {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+            Intent(android.provider.Settings.Panel.ACTION_INTERNET_CONNECTIVITY)
+        else Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS)
+        try { startActivity(intent) } catch (e: Exception) {
+            AppLog.w("HomeFragment: no radio panel: ${e.message}")
         }
     }
 
@@ -1884,6 +1935,7 @@ class HomeFragment : Fragment() {
         }
         primaryAction?.setOnClickListener { onPrimaryActionClicked() }
         primaryCancel?.setOnClickListener { onPrimaryCancelClicked() }
+        disconnectAllButton?.setOnClickListener { onDisconnectAllClicked() }
         favoriteSlots.forEachIndexed { slot, slotView ->
             slotView.setOnClickListener { onFavoriteClicked(slot) }
             slotView.setOnLongClickListener { showFavoriteMenu(slot, it) }

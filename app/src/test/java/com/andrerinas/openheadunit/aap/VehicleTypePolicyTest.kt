@@ -9,6 +9,11 @@ import org.junit.Test
 class VehicleTypePolicyTest {
 
     @Test
+    fun `a fresh install announces a motorcycle`() {
+        assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.DEFAULT)
+    }
+
+    @Test
     fun `a head unit that records announces what the user picked`() {
         assertEquals(VehicleTypePolicy.CAR, VehicleTypePolicy.vehicleType(VehicleTypePolicy.CAR, true))
         assertEquals(VehicleTypePolicy.TRUCK, VehicleTypePolicy.vehicleType(VehicleTypePolicy.TRUCK, true))

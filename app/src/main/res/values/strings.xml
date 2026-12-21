@@ -2053,6 +2053,15 @@
     <string name="home_action_connect_usb">Connect over USB</string>
     <string name="home_action_connect_wireless_dongle">Connect wirelessly</string>
     <string name="home_action_connect_wifi">Connect over WiFi</string>
+    <string name="home_action_disconnect_all">Disconnect all</string>
+    <string name="home_tile_disconnect_all">Disconnect</string>
+    <string name="home_disconnect_all_done">WiFi and Bluetooth are off</string>
+    <string name="home_disconnect_all_partly">Stopped. Could not switch off: %1$s</string>
+    <string name="home_disconnect_all_manual">Stopped. Switch WiFi and Bluetooth off here: this unit needs root or its own ADB to do it</string>
+    <string name="projection_battery_label">This unit\'s battery: %1$d%%</string>
+    <string name="projection_battery_charging_label">This unit\'s battery: %1$d%%, charging</string>
+    <string name="projection_lock">Lock</string>
+    <string name="projection_unlock">Unlock</string>
     <string name="home_action_start_self_mode">Start Self Mode</string>
     <string name="home_all_apps">All</string>
     <string name="home_add_favorite">Add app</string>

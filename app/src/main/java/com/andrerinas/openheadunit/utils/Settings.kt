@@ -1397,7 +1397,7 @@ class Settings(private val context: Context) {
         set(value) { prefs.edit().putString("vehicle-id", value).apply() }
 
     var vehicleType: Int
-        get() = VehicleTypePolicy.sanitised(prefs.getInt("vehicle-type", VehicleTypePolicy.CAR))
+        get() = VehicleTypePolicy.sanitised(prefs.getInt("vehicle-type", VehicleTypePolicy.DEFAULT))
         set(value) { prefs.edit().putInt("vehicle-type", value).apply() }
 
     /**
