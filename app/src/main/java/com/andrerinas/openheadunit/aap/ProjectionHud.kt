@@ -28,8 +28,8 @@ import com.andrerinas.openheadunit.utils.AppLog
  * Android Auto's status bar shows the phone's battery, never the head unit's, so on a unit that
  * runs on its own battery (an old phone on a bike) nothing else says when it is running low.
  *
- * The lock button only keeps its own state for now ([isLocked], [onLockChanged]); what locking
- * does is decided later.
+ * The lock button blocks every touch on the screen but its own while it is on ([isLocked]); the
+ * projection screen asks [isOnLockButton] at each new touch and drops the rest ([HudLockPolicy]).
  *
  * It starts at the top centre, clear of Android Auto's rail, which can be on either side. Dragging
  * the battery half moves it; where it was left is kept as a share of the screen
@@ -211,6 +211,25 @@ class ProjectionHud(private val context: Context) {
         view.contentDescription = context.getString(
             if (charging) R.string.projection_battery_charging_label else R.string.projection_battery_label, percent
         )
+    }
+
+    /** Whether a touch at these screen coordinates lands on the lock button. */
+    fun isOnLockButton(rawX: Float, rawY: Float): Boolean {
+        if (!lockButton.isShown) return false
+        val at = IntArray(2)
+        lockButton.getLocationOnScreen(at)
+        return rawX >= at[0] && rawX < at[0] + lockButton.width &&
+            rawY >= at[1] && rawY < at[1] + lockButton.height
+    }
+
+    /** A short pulse of the pill, so a touch dropped by the lock shows why nothing happened. */
+    fun nudge() {
+        view.animate().cancel()
+        view.scaleX = 1f
+        view.scaleY = 1f
+        view.animate().scaleX(1.15f).scaleY(1.15f).setDuration(110).withEndAction {
+            view.animate().scaleX(1f).scaleY(1f).setDuration(140).start()
+        }.start()
     }
 
     private fun toggleLock() {

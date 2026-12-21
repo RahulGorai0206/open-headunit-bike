@@ -249,6 +249,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private var dimmerView: ProjectionDimmerView? = null
     /** This unit's battery and the lock button, in the top corner. */
     private var projectionHud: ProjectionHud? = null
+    /** Who the current gesture belongs to while the pill's lock is on; see [HudLockPolicy]. */
+    private var hudGestureOwner = HudLockPolicy.Owner.NORMAL
     private val performanceOverlay by lazy {
         PerformanceOverlay(
             settings,
@@ -2582,6 +2584,19 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             return true
         }
         lockedGesture = null
+        // The pill's lock: no touch is registered anywhere but on its own button.
+        projectionHud?.let { hud ->
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+                hudGestureOwner = HudLockPolicy.owner(hud.isLocked, hud.isOnLockButton(ev.rawX, ev.rawY))
+                if (hudGestureOwner == HudLockPolicy.Owner.BLOCKED) hud.nudge()
+            }
+            when (hudGestureOwner) {
+                HudLockPolicy.Owner.NORMAL -> Unit
+                HudLockPolicy.Owner.BLOCKED -> return true
+                HudLockPolicy.Owner.LOCK_BUTTON ->
+                    return if (HudLockPolicy.passToLockButton(ev.pointerCount)) super.dispatchTouchEvent(ev) else true
+            }
+        }
         noteUseForIdleRelock()
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             consumeGestureUntilUp = false
