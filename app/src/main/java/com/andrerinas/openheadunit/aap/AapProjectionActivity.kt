@@ -249,6 +249,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private var dimmerView: ProjectionDimmerView? = null
     /** This unit's battery and the lock button, in the top corner. */
     private var projectionHud: ProjectionHud? = null
+    /** The volume lock and the spare button, in the corners beside the notch. */
+    private var notchButtons: NotchCornerButtons? = null
     /** Who the current gesture belongs to while the pill's lock is on; see [HudLockPolicy]. */
     private var hudGestureOwner = HudLockPolicy.Owner.NORMAL
     private val performanceOverlay by lazy {
@@ -1453,6 +1455,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
         placeDimmer()
         projectionHud = ProjectionHud(this).also { it.attachTo(container) }
+        notchButtons = NotchCornerButtons(this).also { it.attachTo(container) }
         // The overlay is built hidden, so one lost to a recreation counts as closed.
         commManager.dimState.resumeAfterOverlay()
         // A screen rebuilt on a locked unit goes back to the locked unit's view.
@@ -1566,6 +1569,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     override fun onStart() {
         super.onStart()
         projectionHud?.start()
+        notchButtons?.refresh()
         watchdogHandler.removeCallbacks(releaseDecoderAfterCoverRunnable)
     }
 
@@ -3149,6 +3153,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         // Locked: Back goes on to the back callback (which asks to unlock), volume stays local,
         // everything else is dropped here. The transport would drop it too.
+        // The volume lock: a volume key does nothing at all, so a bump on the road cannot press one.
+        if (com.andrerinas.openheadunit.utils.VolumeLockPolicy.dropsKey(
+                com.andrerinas.openheadunit.utils.VolumeLock.isLocked,
+                event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+                    event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE
+            )) return true
+
         if (LockedInputPolicy.engaged) {
             return when (event.keyCode) {
                 KeyEvent.KEYCODE_BACK,
@@ -3508,6 +3519,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         performanceOverlay.bringToFront()
         // A rebuilt video view lands on top of the stack; the pill stays above it.
         projectionHud?.view?.bringToFront()
+        notchButtons?.bringToFront()
         nightOverlay?.takeIf { it.visibility == View.VISIBLE }?.bringToFront()
     }
 

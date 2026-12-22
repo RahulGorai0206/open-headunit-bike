@@ -44,8 +44,8 @@ class ProjectionHud(private val context: Context) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private var registered = false
 
-    var isLocked: Boolean = prefs.getBoolean(KEY_LOCKED, false)
-        private set
+    /** Off at every new session ([ProjectionLocks.newSession]); kept while the screen is rebuilt. */
+    val isLocked: Boolean get() = ProjectionLocks.touchLocked
 
     /** Called after every press of the lock button with the new state. */
     var onLockChanged: ((Boolean) -> Unit)? = null
@@ -57,6 +57,8 @@ class ProjectionHud(private val context: Context) {
     }
 
     init {
+        // A lock saved by an earlier build is dropped, so nothing starts a session locked.
+        prefs.edit().remove("locked").apply()
         val pad = dp(9)
         view = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -233,8 +235,7 @@ class ProjectionHud(private val context: Context) {
     }
 
     private fun toggleLock() {
-        isLocked = !isLocked
-        prefs.edit().putBoolean(KEY_LOCKED, isLocked).apply()
+        ProjectionLocks.touchLocked = !ProjectionLocks.touchLocked
         AppLog.i("ProjectionHud: ${if (isLocked) "locked" else "unlocked"}")
         renderLock()
         onLockChanged?.invoke(isLocked)
@@ -252,7 +253,6 @@ class ProjectionHud(private val context: Context) {
 
     companion object {
         private const val PREFS = "projection_hud"
-        private const val KEY_LOCKED = "locked"
         private const val KEY_X = "x_share"
         private const val KEY_Y = "y_share"
         private const val MARGIN_DP = 10

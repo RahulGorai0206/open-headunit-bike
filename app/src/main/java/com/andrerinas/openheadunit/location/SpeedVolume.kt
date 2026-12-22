@@ -28,6 +28,8 @@ class SpeedVolume(private val context: Context) {
 
     fun onFix(location: Location) {
         if (!location.hasSpeed()) return
+        // The volume lock holds every level where the rider left it, speed included.
+        if (com.andrerinas.openheadunit.utils.VolumeLock.isLocked) return
         val settings = component.settings
         val speedKmh = location.speed * 3.6f
         val target = SpeedVolumePolicy.targetSteps(settings.speedVolumeMode, speedKmh, steps)

@@ -406,6 +406,8 @@ internal class ServiceDiscoveryResponse private constructor(proto: Control.Servi
             // over the one we declare. A different id misses that lookup, so our claim survives;
             // reusing one would make a changed type arrive as the old one.
             // One unit may serve two vehicles: the car's own Bluetooth says which this session is.
+            // A new session: the projection screen's locks start off.
+            com.andrerinas.openheadunit.aap.ProjectionLocks.newSession()
             val vehicleType = CarLink.typeForSession(context, settings)
             val announcedVehicleId = VehicleIdentityPolicy.vehicleId(settings.vehicleId, vehicleType)
 
