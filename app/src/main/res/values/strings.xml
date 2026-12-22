@@ -2070,8 +2070,9 @@
     <string name="projection_volume_unlock">Unlock the volume</string>
     <string name="projection_volume_locked_toast">Volume locked</string>
     <string name="projection_volume_unlocked_toast">Volume unlocked</string>
-    <string name="projection_spare_button">Spare button</string>
-    <string name="projection_spare_button_toast">This button has no job yet</string>
+    <string name="projection_rotate_button">Switch between portrait and landscape</string>
+    <string name="projection_rotated_portrait">Portrait</string>
+    <string name="projection_rotated_landscape">Landscape</string>
     <string name="home_action_start_self_mode">Start Self Mode</string>
     <string name="home_all_apps">All</string>
     <string name="home_add_favorite">Add app</string>

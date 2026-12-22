@@ -1,6 +1,8 @@
 package com.andrerinas.openheadunit.aap
 
 import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Rect
@@ -12,14 +14,18 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.Toast
+import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.utils.ScreenOrientationPolicy
+import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.ToastUtils
 import com.andrerinas.openheadunit.utils.VolumeLock
 
 /**
  * Two buttons in the corners beside the notch, a strip Android Auto leaves empty: the first locks
- * the volume ([VolumeLock]), the second has no job yet.
+ * the volume ([VolumeLock]), the second swaps the screen between portrait and landscape
+ * ([OrientationTogglePolicy]).
  *
  * Placed from the window's display cutout ([NotchCornerPolicy]) on whichever edge the notch is, and
  * hidden when there is no notch or its corners are too small for a finger.
@@ -30,15 +36,14 @@ class NotchCornerButtons(private val context: Context) {
     private val shapes = HashMap<View, GradientDrawable>()
 
     private val volumeButton = button(R.drawable.ic_volume_white) { toggleVolumeLock() }
-    private val spareButton = button(R.drawable.ic_add_white) {
-        ToastUtils.showToast(context, context.getString(R.string.projection_spare_button_toast), Toast.LENGTH_SHORT, force = true)
-    }.apply { contentDescription = context.getString(R.string.projection_spare_button) }
+    private val rotateButton = button(R.drawable.ic_screen_rotation_white) { toggleOrientation() }
+        .apply { contentDescription = context.getString(R.string.projection_rotate_button) }
 
     private var container: FrameLayout? = null
 
     fun attachTo(container: FrameLayout) {
         this.container = container
-        listOf(volumeButton, spareButton).forEach { b ->
+        listOf(volumeButton, rotateButton).forEach { b ->
             (b.parent as? FrameLayout)?.removeView(b)
             b.visibility = View.GONE
             container.addView(b, FrameLayout.LayoutParams(0, 0, Gravity.TOP or Gravity.START))
@@ -53,7 +58,7 @@ class NotchCornerButtons(private val context: Context) {
     /** Keeps both above a rebuilt video view. */
     fun bringToFront() {
         volumeButton.bringToFront()
-        spareButton.bringToFront()
+        rotateButton.bringToFront()
     }
 
     /** Called when the screen comes back, in case a new session cleared the lock meanwhile. */
@@ -82,27 +87,27 @@ class NotchCornerButtons(private val context: Context) {
                 val notch = rects.firstOrNull { it.left <= 0 } ?: return hide()
                 val pair = slots(h, left, notch.top, notch.bottom) ?: return hide()
                 put(volumeButton, margin, pair.first.start, pair.first.depth, pair.first.size)
-                put(spareButton, margin, pair.second.start, pair.second.depth, pair.second.size)
+                put(rotateButton, margin, pair.second.start, pair.second.depth, pair.second.size)
             }
             right > 0 -> {
                 val notch = rects.firstOrNull { it.right >= w } ?: return hide()
                 val pair = slots(h, right, notch.top, notch.bottom) ?: return hide()
                 val x = w - margin - pair.first.depth
                 put(volumeButton, x, pair.first.start, pair.first.depth, pair.first.size)
-                put(spareButton, x, pair.second.start, pair.second.depth, pair.second.size)
+                put(rotateButton, x, pair.second.start, pair.second.depth, pair.second.size)
             }
             top > 0 -> {
                 val notch = rects.firstOrNull { it.top <= 0 } ?: return hide()
                 val pair = slots(w, top, notch.left, notch.right) ?: return hide()
                 put(volumeButton, pair.first.start, margin, pair.first.size, pair.first.depth)
-                put(spareButton, pair.second.start, margin, pair.second.size, pair.second.depth)
+                put(rotateButton, pair.second.start, margin, pair.second.size, pair.second.depth)
             }
             bottom > 0 -> {
                 val notch = rects.firstOrNull { it.bottom >= h } ?: return hide()
                 val pair = slots(w, bottom, notch.left, notch.right) ?: return hide()
                 val y = h - margin - pair.first.depth
                 put(volumeButton, pair.first.start, y, pair.first.size, pair.first.depth)
-                put(spareButton, pair.second.start, y, pair.second.size, pair.second.depth)
+                put(rotateButton, pair.second.start, y, pair.second.size, pair.second.depth)
             }
             else -> hide()
         }
@@ -122,7 +127,27 @@ class NotchCornerButtons(private val context: Context) {
 
     private fun hide() {
         volumeButton.visibility = View.GONE
-        spareButton.visibility = View.GONE
+        rotateButton.visibility = View.GONE
+    }
+
+    /**
+     * Saves the other orientation and tells the screen, the way Quick Settings does. The projection
+     * turns, and the session reconnects in the new shape ([ScreenOrientationPolicy.redrawsSession]),
+     * since a running stream cannot change its resolution.
+     */
+    private fun toggleOrientation() {
+        val settings = App.provide(context).settings
+        val shownLandscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val next = OrientationTogglePolicy.next(settings.screenOrientation, shownLandscape)
+        AppLog.i("NotchCornerButtons: orientation ${settings.screenOrientation} -> $next")
+        settings.screenOrientation = next
+        settings.commit()
+        context.sendBroadcast(Intent(AapService.ACTION_ORIENTATION_CHANGED).setPackage(context.packageName))
+        ToastUtils.showToast(
+            context,
+            context.getString(if (next == Settings.ScreenOrientation.PORTRAIT) R.string.projection_rotated_portrait else R.string.projection_rotated_landscape),
+            Toast.LENGTH_SHORT, force = true
+        )
     }
 
     private fun toggleVolumeLock() {

@@ -2890,6 +2890,19 @@ class NativeAaHandshakeManager(
                     }
                     PokeReadinessPolicy.Step.POKE -> {}
                 }
+                // A session this app ended to bring straight back (a settings restart) goes back to
+                // the phone it just had, instead of waiting for a pick nobody is asked for.
+                val restartState = commManager.connectionState.value as? CommManager.ConnectionState.Disconnected
+                PlannedRestartPickPolicy.autoPick(
+                    settings.nativeDriverSelectionMode,
+                    pendingSelectionTargetMac,
+                    settingsRestartActive = restartState?.isSettingsRestart == true &&
+                        SystemClock.elapsedRealtime() < restartState.settingsRestartUntilMs,
+                    lastPhones = WakePlanPolicy.parseMacs(settings.lastConnectedNativeMac),
+                )?.let { mac ->
+                    AppLog.i("NativeAA: settings restart, so ${deviceLabel(mac)} is woken again without asking.")
+                    commitDriverSelection(mac, explicit = false, fromPlan = false)
+                }
                 if (settings.nativeDriverSelectionMode == NativeDriverSelectionPolicy.Mode.ALWAYS &&
                     pendingSelectionTargetMac == null
                 ) {
