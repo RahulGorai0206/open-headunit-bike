@@ -727,7 +727,11 @@ class Settings(private val context: Context) {
                 return migrated
             }
             val value = prefs.getInt("fullscreen-mode", FullscreenMode.IMMERSIVE.value)
-            return FullscreenMode.fromInt(value) ?: FullscreenMode.IMMERSIVE
+            val stored = FullscreenMode.fromInt(value) ?: FullscreenMode.IMMERSIVE
+            // Bike fork: Immersive keeps the projection out of the notch's strip, where the
+            // volume lock and rotate buttons sit (NotchCornerButtons). On a screen without a
+            // notch the two are the same.
+            return if (stored == FullscreenMode.IMMERSIVE) FullscreenMode.IMMERSIVE_WITH_NOTCH else stored
         }
         set(value) { prefs.edit().putInt("fullscreen-mode", value.value).apply() }
 

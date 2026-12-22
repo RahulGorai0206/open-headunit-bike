@@ -1,7 +1,6 @@
 package com.andrerinas.openheadunit.aap
 
 import android.content.Context
-import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -16,7 +15,6 @@ import android.widget.ImageView
 import android.widget.Toast
 import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
-import com.andrerinas.openheadunit.utils.ScreenOrientationPolicy
 import com.andrerinas.openheadunit.utils.Settings
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.ToastUtils
@@ -131,23 +129,22 @@ class NotchCornerButtons(private val context: Context) {
     }
 
     /**
-     * Saves the other orientation and tells the screen, the way Quick Settings does. The projection
-     * turns, and the session reconnects in the new shape ([ScreenOrientationPolicy.redrawsSession]),
-     * since a running stream cannot change its resolution.
+     * Called with the orientation the rotate button chose. The projection screen saves it, closes,
+     * and has the session restarted in the new shape ([AapProjectionActivity.rotateAndReconnect]).
      */
+    var onRotate: ((Settings.ScreenOrientation) -> Unit)? = null
+
     private fun toggleOrientation() {
         val settings = App.provide(context).settings
         val shownLandscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val next = OrientationTogglePolicy.next(settings.screenOrientation, shownLandscape)
         AppLog.i("NotchCornerButtons: orientation ${settings.screenOrientation} -> $next")
-        settings.screenOrientation = next
-        settings.commit()
-        context.sendBroadcast(Intent(AapService.ACTION_ORIENTATION_CHANGED).setPackage(context.packageName))
         ToastUtils.showToast(
             context,
             context.getString(if (next == Settings.ScreenOrientation.PORTRAIT) R.string.projection_rotated_portrait else R.string.projection_rotated_landscape),
             Toast.LENGTH_SHORT, force = true
         )
+        onRotate?.invoke(next)
     }
 
     private fun toggleVolumeLock() {

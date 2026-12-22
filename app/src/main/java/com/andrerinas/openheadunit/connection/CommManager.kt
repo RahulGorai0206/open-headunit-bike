@@ -1825,6 +1825,18 @@ class CommManager(
             reason = DisconnectReason.SETTINGS_RESTART)
     }
 
+    /**
+     * The rotate button: a session cannot change its shape, so it ends and is brought straight back,
+     * the same way as a vehicle type change. The projection screen closes itself first, so the home
+     * shows the reconnect rather than a "connection lost" screen.
+     */
+    fun restartForOrientation(): Unit = synchronized(transportLifecycleLock) {
+        if (_transport == null) return@synchronized
+        AppLog.i("CommManager: the screen orientation changed; reconnecting the projection session")
+        disconnect(isUserExit = false, honorKillOnDisconnect = false,
+            reason = DisconnectReason.SETTINGS_RESTART)
+    }
+
     // -----------------------------------------------------------------------------------------
     // Disconnect
     // -----------------------------------------------------------------------------------------

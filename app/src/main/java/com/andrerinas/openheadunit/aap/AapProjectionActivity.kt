@@ -1202,7 +1202,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == AapService.ACTION_ORIENTATION_CHANGED) {
                 AppLog.i("AapProjectionActivity: Orientation change broadcast received. Updating.")
-                applyOrientationSettings()
+                if (!closingForRotate) applyOrientationSettings()
             }
         }
     }
@@ -1333,6 +1333,10 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                                 showDisconnectNotice(state)
                             }
                             // Only finish immediately if the user explicitly exited, it was a clean close, or killOnDisconnect is enabled.
+                            if (closingForRotate) {
+                                // The rotate button already closed this screen; the home shows the reconnect.
+                                return@collect
+                            }
                             if (!state.isSettingsRestart && (state.isUserExit || state.isClean || settings.killOnDisconnect)) {
                                 AppLog.i("AapProjectionActivity: Finishing because state isUserExit=${state.isUserExit}, isClean=${state.isClean}, killOnDisconnect=${settings.killOnDisconnect}")
                                 hideReconnectingOverlay("the session ended")
@@ -1455,7 +1459,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         }
         placeDimmer()
         projectionHud = ProjectionHud(this).also { it.attachTo(container) }
-        notchButtons = NotchCornerButtons(this).also { it.attachTo(container) }
+        // On the content root, not the container: the container is padded clear of the notch, and
+        // these buttons belong in that strip.
+        notchButtons = NotchCornerButtons(this).also {
+            it.attachTo(findViewById(android.R.id.content))
+            it.onRotate = ::rotateAndReconnect
+        }
         // The overlay is built hidden, so one lost to a recreation counts as closed.
         commManager.dimState.resumeAfterOverlay()
         // A screen rebuilt on a locked unit goes back to the locked unit's view.
@@ -3422,8 +3431,30 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         watchdogHandler.postDelayed(shapeCheckRunnable, ScreenOrientationPolicy.SHAPE_SETTLE_MS)
     }
 
+    /** Set while the rotate button closes this screen, so the turn does not also redraw the session. */
+    private var closingForRotate = false
+
+    /**
+     * The rotate button: save the new orientation, close this screen, and restart the session in
+     * the background. The home turns and shows the reconnect; the new session opens a projection
+     * drawn in the new shape. Without a session the screen simply turns.
+     */
+    private fun rotateAndReconnect(next: Settings.ScreenOrientation) {
+        settings.screenOrientation = next
+        settings.commit()
+        if (!commManager.isConnected) {
+            applyOrientationSettings()
+            return
+        }
+        AppLog.i("AapProjectionActivity: rotate to $next - closing and reconnecting")
+        closingForRotate = true
+        finish()
+        commManager.restartForOrientation()
+    }
+
     /** Ends a session whose window settled in the other shape, so it lands again drawn in that one. */
     private fun redrawIfTurned() {
+        if (closingForRotate) return
         val negotiated = HeadUnitScreenConfig.announcedShape()
         val window = when (resources.configuration.orientation) {
             android.content.res.Configuration.ORIENTATION_LANDSCAPE -> ScreenOrientationPolicy.Normalisation.LANDSCAPE
