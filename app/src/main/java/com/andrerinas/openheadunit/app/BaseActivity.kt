@@ -183,6 +183,9 @@ open class BaseActivity : AppCompatActivity() {
         if (settings.appTheme == Settings.AppTheme.EXTREME_DARK ||
             (isNightActive && (settings.useExtremeDarkMode || settings.homeBackgroundNightMode == Settings.BackgroundNightMode.PURE_BLACK))) {
             window.setBackgroundDrawable(ColorDrawable(ContextCompat.getColor(this, R.color.extreme_dark_background)))
+        } else if (settings.useGradientBackground && isNightActive) {
+            // Bike fork: the glass background, already dark, so it is not dimmed.
+            window.setBackgroundDrawable(ContextCompat.getDrawable(this, R.drawable.bg_glass))
         } else if (settings.useGradientBackground) {
             val drawable = ContextCompat.getDrawable(this, R.drawable.bg_gradient)?.mutate()
             if (isNightActive && settings.homeBackgroundNightMode == Settings.BackgroundNightMode.DIM) {

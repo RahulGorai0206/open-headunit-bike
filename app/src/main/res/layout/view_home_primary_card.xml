@@ -302,36 +302,6 @@
                 android:textStyle="bold"
                 android:visibility="gone" />
 
-            <LinearLayout
-                android:id="@+id/home_info_speed_row"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/home_info_gap_wide"
-                android:orientation="horizontal"
-                android:gravity="bottom"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/home_info_speed"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:maxLines="1"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/home_info_speed"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/home_info_speed_unit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="6dp"
-                    android:maxLines="1"
-                    android:text="@string/home_speed_unit"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/home_info_date" />
-
-            </LinearLayout>
-
         </LinearLayout>
 
         <TextView
@@ -343,6 +313,81 @@
             android:textColor="@android:color/white"
             android:textSize="@dimen/home_info_date"
             android:visibility="gone" />
+
+        <!-- Bike fork: the speed sits under the date rather than beside the time, so the block
+             stays narrow and the card's title keeps its width beside it. -->
+        <LinearLayout
+            android:id="@+id/home_info_speed_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_info_gap_wide"
+            android:orientation="horizontal"
+            android:gravity="bottom"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/home_info_speed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/home_info_speed"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/home_info_speed_unit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6dp"
+                android:maxLines="1"
+                android:text="@string/home_speed_unit"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/home_info_date" />
+
+        </LinearLayout>
+
+        <!-- Bike fork: this unit's battery and whether its WiFi and Bluetooth are on, since the
+             Connect and Disconnect tiles switch them. HomeUiHelper.applyInfoBlock fills it in. -->
+        <LinearLayout
+            android:id="@+id/home_info_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_info_gap_wide"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/home_info_battery_icon"
+                android:layout_width="@dimen/home_info_status_icon"
+                android:layout_height="@dimen/home_info_status_icon"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_battery_white" />
+
+            <TextView
+                android:id="@+id/home_info_battery"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="4dp"
+                android:maxLines="1"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/home_info_status_text"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/home_info_wifi"
+                android:layout_width="@dimen/home_info_status_icon"
+                android:layout_height="@dimen/home_info_status_icon"
+                android:layout_marginLeft="@dimen/home_info_gap_wide"
+                app:srcCompat="@drawable/ic_network_wifi_white" />
+
+            <ImageView
+                android:id="@+id/home_info_bluetooth"
+                android:layout_width="@dimen/home_info_status_icon"
+                android:layout_height="@dimen/home_info_status_icon"
+                android:layout_marginLeft="8dp"
+                app:srcCompat="@drawable/ic_bluetooth_white" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

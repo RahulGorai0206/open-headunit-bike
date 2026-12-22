@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bike fork: the home's glass background. A deep night gradient with two soft glows, violet at
+     the top left and teal at the bottom right, for the frosted panels to sit on. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:type="linear"
+                android:startColor="#0A0F24"
+                android:centerColor="#17123A"
+                android:endColor="#06222E" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.18"
+                android:centerY="0.12"
+                android:gradientRadius="60%p"
+                android:startColor="#665B4BFF"
+                android:endColor="#005B4BFF" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.88"
+                android:centerY="0.92"
+                android:gradientRadius="55%p"
+                android:startColor="#5522C3B4"
+                android:endColor="#0022C3B4" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.62"
+                android:centerY="0.4"
+                android:gradientRadius="45%p"
+                android:startColor="#333E7BFF"
+                android:endColor="#003E7BFF" />
+        </shape>
+    </item>
+</layer-list>

@@ -2213,15 +2213,17 @@ class Settings(private val context: Context) {
         get() = HomeSurfaceOpacityPolicy.clamp(prefs.getInt("home-surface-opacity-percent", HomeSurfaceOpacityPolicy.DEFAULT))
         set(value) { prefs.edit().putInt("home-surface-opacity-percent", HomeSurfaceOpacityPolicy.clamp(value)).apply() }
 
-    /** Date and time on the home screen. Off by default: the driver asks for them. */
+    /** Date and time on the home screen. Bike fork: on by default, it heads the ride dashboard. */
     var showHomeClock: Boolean
-        get() = prefs.getBoolean("show-home-clock", false)
+        get() = prefs.getBoolean("show-home-clock", true)
         set(value) { prefs.edit().putBoolean("show-home-clock", value).apply() }
 
     /** The speed this unit's GPS reports, on the home screen. Off by default, and it needs the
      *  location permission. */
     var showHomeSpeed: Boolean
-        get() = prefs.getBoolean("show-home-speed", false)
+        // Bike fork: removed. The readout kept this unit's GPS on whenever the home was open, for
+        // a number nobody reads while parked; off, the home never asks for a location.
+        get() = false
         set(value) { prefs.edit().putBoolean("show-home-speed", value).apply() }
 
     /** The widgets shown under the main button, in order. See [HomeWidgetsPolicy]. */

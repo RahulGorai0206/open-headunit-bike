@@ -63,7 +63,8 @@ class OnboardingRestoreViewModelTest {
 
     @Test fun `restore survives activity view model reattachment and ignores duplicate requests`() = runTest {
         val original = model
-        val good = backup(SettingsBackupManager.exportToJson(mapOf("show-home-clock" to true), "test", 1))
+        // Bike fork: the clock is on by default, so the marker the backup carries is "off".
+        val good = backup(SettingsBackupManager.exportToJson(mapOf("show-home-clock" to false), "test", 1))
         original.restore(context, file = good)
         assertEquals(OnboardingRestoreViewModel.State.Importing, original.state.value)
         original.restore(context, file = backup("broken"))
@@ -72,7 +73,7 @@ class OnboardingRestoreViewModelTest {
         assertTrue(result is OnboardingRestoreViewModel.State.Restored)
         val restored = result as OnboardingRestoreViewModel.State.Restored
         assertEquals(restored.before.wireless, SettingsRestoreHandler.capture(context, Settings(context)).wireless)
-        assertTrue(Settings(context).showHomeClock)
+        assertFalse(Settings(context).showHomeClock)
         // Only the activity may complete onboarding, after a successful import and consent.
         assertFalse(Settings(context).hasCompletedSetupWizard)
         assertEquals(0, Settings(context).onboardingVersion)
@@ -82,7 +83,8 @@ class OnboardingRestoreViewModelTest {
         model.restore(context, file = backup("not JSON"))
         assertTrue(awaitResult() is OnboardingRestoreViewModel.State.Failed)
         assertFalse(Settings(context).hasCompletedSetupWizard)
-        assertFalse(Settings(context).showHomeClock)
+        // Untouched by the failed import: still the default, which is on in the bike fork.
+        assertTrue(Settings(context).showHomeClock)
         model.acknowledge()
         assertEquals(OnboardingRestoreViewModel.State.Idle, model.state.value)
         model.restore(context, file = backup(SettingsBackupManager.exportToJson(

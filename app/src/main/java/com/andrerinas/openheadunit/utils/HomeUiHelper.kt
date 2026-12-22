@@ -394,10 +394,12 @@ object HomeUiHelper {
         }
 
         // Color on the bar means a connection, so Settings stays neutral.
-        listOf(R.id.connect_all_button, R.id.disconnect_all_button).forEach { id ->
-            rootView.findViewById<ViewGroup>(id)?.let {
-                paintTile(it, tileBackground(context, palette), palette.text, palette.text)
-            }
+        // Ride dashboard: Connect's icon green, Disconnect's red, so the two read apart at a glance.
+        rootView.findViewById<ViewGroup>(R.id.connect_all_button)?.let {
+            paintTile(it, tileBackground(context, palette), goodColor(palette), palette.text)
+        }
+        rootView.findViewById<ViewGroup>(R.id.disconnect_all_button)?.let {
+            paintTile(it, tileBackground(context, palette), badColor(palette), palette.text)
         }
         val settingsTile = rootView.findViewById<ViewGroup>(R.id.settings_button) ?: return
         paintTile(settingsTile, tileBackground(context, palette), palette.text, palette.text)
@@ -694,16 +696,29 @@ object HomeUiHelper {
                 setTextColor(color)
                 text = actionText(color)
             } else {
-                background = pressable(color, ctaRadius, palette)
+                // Bike fork: the main button is a glossy gradient from the connection color to a
+                // cooler blue, the one bright thing on the glass.
+                val toColor = blend(color, Color.rgb(0x6F, 0xA6, 0xEC), 0.45f)
+                background = pressable(
+                    RIPPLE_COLOR,
+                    { GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(palette.fill(color), palette.fill(toColor))).apply { cornerRadius = ctaRadius } },
+                    { rounded(palette.pressedFill(ColorUtils.darkenColor(color, 0.85f)), ctaRadius) },
+                    mask = { rounded(Color.WHITE, ctaRadius) }
+                )
                 setTextColor(readableOn(color))
                 text = actionText(readableOn(color))
             }
         }
         cancel?.apply {
+            // Bike fork: the flat home has no outlines, but Cancel keeps one, so it still reads as
+            // a button beside the bright main one.
+            val outline = withAlpha(palette.text, 0x73)
+            val outlinePx = dp(context, 2)
             background = pressable(
                 palette.ripple,
-                { shape(palette.tile, cancelRadius, palette.tileStroke, strokePx) },
-                { shape(palette.tilePressed, cancelRadius, palette.tileStroke, strokePx) }
+                { shape(palette.tile, cancelRadius, outline, outlinePx) },
+                { shape(palette.tilePressed, cancelRadius, outline, outlinePx) },
+                mask = { rounded(Color.WHITE, cancelRadius) }
             )
             setTextColor(palette.text)
         }
@@ -1024,12 +1039,17 @@ object HomeUiHelper {
         clock: String,
         date: String,
         speed: String,
-        countdownVisible: Boolean
+        countdownVisible: Boolean,
+        status: UnitStatus? = null,
     ) {
         val block = rootView.findViewById<View>(R.id.home_info) ?: return
         val showClock = settings.showHomeClock && !countdownVisible
         val showSpeed = settings.showHomeSpeed && !countdownVisible
-        val visible = showClock || showSpeed
+        // The status row (battery, WiFi, Bluetooth) is the ride dashboard's own: always there
+        // when known, except while the countdown takes the corner.
+        val showStatus = status != null && !countdownVisible
+        applyStatusRow(rootView, palette, if (showStatus) status else null)
+        val visible = showClock || showSpeed || showStatus
         block.visibility = if (visible) View.VISIBLE else View.GONE
         rootView.findViewById<TextView>(R.id.home_info_clock)?.apply {
             visibility = if (showClock) View.VISIBLE else View.GONE
@@ -1050,6 +1070,54 @@ object HomeUiHelper {
         rootView.findViewById<TextView>(R.id.home_info_speed_unit)?.setTextColor(palette.textMuted)
         constrainInfoTexts(rootView, block, visible)
     }
+
+    /** This unit's own state for the ride dashboard's status row. */
+    data class UnitStatus(val batteryPercent: Int?, val charging: Boolean, val wifiOn: Boolean, val bluetoothOn: Boolean)
+
+    /** Battery in its tone (red when low, green while charging), the radios lit when on and dim when off. */
+    private fun applyStatusRow(rootView: View, palette: Palette, status: UnitStatus?) {
+        val row = rootView.findViewById<View>(R.id.home_info_status) ?: return
+        if (status == null) {
+            row.visibility = View.GONE
+            return
+        }
+        row.visibility = View.VISIBLE
+        val percent = status.batteryPercent
+        val batteryColor = if (percent == null) palette.textMuted else when (
+            com.andrerinas.openheadunit.aap.BatteryBadgePolicy.tone(percent, status.charging)) {
+            com.andrerinas.openheadunit.aap.BatteryBadgePolicy.Tone.CHARGING -> goodColor(palette)
+            com.andrerinas.openheadunit.aap.BatteryBadgePolicy.Tone.LOW -> badColor(palette)
+            com.andrerinas.openheadunit.aap.BatteryBadgePolicy.Tone.NORMAL -> palette.text
+        }
+        rootView.findViewById<ImageView>(R.id.home_info_battery_icon)?.apply {
+            setImageResource(if (status.charging) R.drawable.ic_battery_charging_white else R.drawable.ic_battery_white)
+            setColorFilter(batteryColor, PorterDuff.Mode.SRC_IN)
+        }
+        rootView.findViewById<TextView>(R.id.home_info_battery)?.apply {
+            text = percent?.let { "$it%" } ?: "--%"
+            setTextColor(batteryColor)
+        }
+        rootView.findViewById<ImageView>(R.id.home_info_wifi)?.apply {
+            setImageResource(if (status.wifiOn) R.drawable.ic_network_wifi_white else R.drawable.ic_wifi_off_white)
+            setColorFilter(if (status.wifiOn) palette.text else palette.textMuted, PorterDuff.Mode.SRC_IN)
+            alpha = if (status.wifiOn) 1f else 0.6f
+            contentDescription = rootView.context.getString(if (status.wifiOn) R.string.home_status_wifi_on else R.string.home_status_wifi_off)
+        }
+        rootView.findViewById<ImageView>(R.id.home_info_bluetooth)?.apply {
+            setImageResource(if (status.bluetoothOn) R.drawable.ic_bluetooth_white else R.drawable.ic_bluetooth_disabled_white)
+            setColorFilter(if (status.bluetoothOn) palette.text else palette.textMuted, PorterDuff.Mode.SRC_IN)
+            alpha = if (status.bluetoothOn) 1f else 0.6f
+            contentDescription = rootView.context.getString(if (status.bluetoothOn) R.string.home_status_bt_on else R.string.home_status_bt_off)
+        }
+    }
+
+    /** Green for "on, good", readable on the palette's panels. */
+    @ColorInt
+    private fun goodColor(palette: Palette): Int = if (palette.isDark) Color.rgb(0x81, 0xC9, 0x95) else Color.rgb(0x1E, 0x8E, 0x3E)
+
+    /** Red for "off, low". */
+    @ColorInt
+    private fun badColor(palette: Palette): Int = if (palette.isDark) Color.rgb(0xF2, 0x8B, 0x82) else Color.rgb(0xD9, 0x30, 0x25)
 
     /**
      * The block floats in the card's empty corner, so the lines under it are narrowed to leave it
@@ -1382,7 +1450,15 @@ object HomeUiHelper {
     }
 
     private fun rounded(color: Int, radiusPx: Float) = GradientDrawable().apply {
-        setColor(color)
+        val alpha = Color.alpha(color)
+        if (alpha in 1..254) {
+            // Bike fork: a see-through surface is frosted glass, lighter at the top where the
+            // light catches it and clearer towards the bottom.
+            orientation = GradientDrawable.Orientation.TOP_BOTTOM
+            colors = intArrayOf(withAlpha(color, (alpha * 1.7f).toInt().coerceAtMost(255)), withAlpha(color, (alpha * 0.7f).toInt()))
+        } else {
+            setColor(color)
+        }
         cornerRadius = radiusPx
     }
 

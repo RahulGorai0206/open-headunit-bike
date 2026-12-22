@@ -424,6 +424,8 @@ class CustomizationFragment : Fragment() {
             updatePreviewScale(settings.homeButtonScalePercent)
         }
 
+        // Bike fork: the home speed readout is removed, so its switch row goes too.
+        (switchShowSpeed?.parent as? View)?.visibility = View.GONE
         switchShowSpeed?.isChecked = settings.showHomeSpeed
         switchShowSpeed?.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked && !hasLocationPermission()) {

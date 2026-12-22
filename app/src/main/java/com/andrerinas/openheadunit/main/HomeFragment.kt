@@ -757,9 +757,36 @@ class HomeFragment : Fragment() {
             clock = clockText(),
             date = dateText(),
             speed = HomeUiHelper.speedText(gpsSpeedKmh),
-            countdownVisible = decision?.status == HomePrimaryPolicy.Status.RECONNECTING
+            countdownVisible = decision?.status == HomePrimaryPolicy.Status.RECONNECTING,
+            status = unitStatus(ctx),
         )
     }
+
+    /** The ride dashboard's status row: this unit's battery and whether its radios are on. */
+    private fun unitStatus(ctx: Context): HomeUiHelper.UnitStatus {
+        val battery = ctx.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val percent = battery?.let {
+            com.andrerinas.openheadunit.aap.BatteryBadgePolicy.percent(
+                it.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1),
+                it.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1))
+        }
+        val plug = battery?.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val charging = plug == android.os.BatteryManager.BATTERY_STATUS_CHARGING ||
+            plug == android.os.BatteryManager.BATTERY_STATUS_FULL
+        val wifiOn = try {
+            (ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager)?.isWifiEnabled == true
+        } catch (_: Exception) { false }
+        val btOn = try {
+            (ctx.getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager)?.adapter?.isEnabled == true
+        } catch (_: Exception) { false }
+        return HomeUiHelper.UnitStatus(percent, charging, wifiOn, btOn)
+    }
+
+    /** Redraws the status row when the battery, WiFi or Bluetooth changes, while the home is up. */
+    private val unitStatusReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) = renderHomeInfo()
+    }
+    private var unitStatusRegistered = false
 
     // The format follows the unit's locale and its 12/24 hour setting, which is what the driver
     // already reads everywhere else on the screen.
@@ -771,6 +798,14 @@ class HomeFragment : Fragment() {
 
     private fun startHomeInfo() {
         val appSettings = App.provide(requireContext()).settings
+        if (!unitStatusRegistered) {
+            ContextCompat.registerReceiver(requireContext(), unitStatusReceiver, android.content.IntentFilter().apply {
+                addAction(Intent.ACTION_BATTERY_CHANGED)
+                addAction(android.net.wifi.WifiManager.WIFI_STATE_CHANGED_ACTION)
+                addAction(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED)
+            }, ContextCompat.RECEIVER_NOT_EXPORTED)
+            unitStatusRegistered = true
+        }
         homeInfoTicker?.cancel()
         homeInfoTicker = null
         stopSpeedUpdates()
@@ -797,6 +832,10 @@ class HomeFragment : Fragment() {
     }
 
     private fun stopHomeInfo() {
+        if (unitStatusRegistered) {
+            unitStatusRegistered = false
+            try { requireContext().unregisterReceiver(unitStatusReceiver) } catch (_: Exception) { }
+        }
         homeInfoTicker?.cancel()
         homeInfoTicker = null
         stopSpeedUpdates()
@@ -1572,7 +1611,18 @@ class HomeFragment : Fragment() {
             View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
-        return content.measuredHeight
+        // Bike fork: the ride dashboard in the corner (clock, date, speed, status) is taller than the
+        // card's own lines can be, so the card keeps room for all of it rather than cutting it.
+        val info = card.findViewById<View>(R.id.home_info)
+        val infoHeight = if (info != null && info.visibility == View.VISIBLE) {
+            info.measure(
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+            val top = (info.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin ?: 0
+            info.measuredHeight + top + resources.getDimensionPixelSize(R.dimen.home_card_padding_v)
+        } else 0
+        return maxOf(content.measuredHeight, infoHeight)
     }
 
     /** Tells every hosted widget the box it ended up with, so one that reflows lays itself out. */

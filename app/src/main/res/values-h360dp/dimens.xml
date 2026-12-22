@@ -6,8 +6,8 @@
         400dp wide, values-w400dp-h520dp takes over with the larger head unit sizes.
     -->
     <dimen name="home_gap">12dp</dimen>
-    <dimen name="home_panel_radius">24dp</dimen>
-    <dimen name="home_tile_radius">18dp</dimen>
+    <dimen name="home_panel_radius">30dp</dimen>
+    <dimen name="home_tile_radius">22dp</dimen>
     <dimen name="home_tile_size">80dp</dimen>
     <dimen name="home_tile_icon">28dp</dimen>
     <dimen name="home_tile_label">14sp</dimen>
@@ -42,9 +42,9 @@
     <dimen name="home_action_detail_text">14sp</dimen>
     <dimen name="home_action_max_width">480dp</dimen>
     <dimen name="home_favorite_icon">40dp</dimen>
-    <dimen name="home_info_time">28sp</dimen>
-    <dimen name="home_info_date">16sp</dimen>
-    <dimen name="home_info_speed">28sp</dimen>
+    <dimen name="home_info_time">42sp</dimen>
+    <dimen name="home_info_date">20sp</dimen>
+    <dimen name="home_info_speed">35sp</dimen>
     <dimen name="home_info_gap_wide">16dp</dimen>
     <dimen name="home_info_min_text">120dp</dimen>
     <dimen name="home_widget_padding">6dp</dimen>
@@ -60,4 +60,7 @@
     <!-- The network name, and the icon the main button leads with (the size of its label). -->
     <dimen name="home_wifi_name_text">24sp</dimen>
     <dimen name="home_cta_icon">29dp</dimen>
+    <!-- Bike fork: the ride dashboard's status row (battery, WiFi, Bluetooth). -->
+    <dimen name="home_info_status_text">20sp</dimen>
+    <dimen name="home_info_status_icon">26dp</dimen>
 </resources>

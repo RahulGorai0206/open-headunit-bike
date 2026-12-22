@@ -15,8 +15,8 @@
         above what is left over), and the main button keeps everything it needs.
     -->
     <dimen name="home_gap">4dp</dimen>
-    <dimen name="home_panel_radius">10dp</dimen>
-    <dimen name="home_tile_radius">8dp</dimen>
+    <dimen name="home_panel_radius">12dp</dimen>
+    <dimen name="home_tile_radius">10dp</dimen>
     <dimen name="home_tile_size">44dp</dimen>
     <dimen name="home_tile_icon">16dp</dimen>
     <dimen name="home_tile_label">8sp</dimen>
@@ -53,9 +53,9 @@
     <dimen name="home_action_max_width">400dp</dimen>
     <dimen name="home_action_stroke">1dp</dimen>
     <dimen name="home_favorite_icon">18dp</dimen>
-    <dimen name="home_info_time">12sp</dimen>
-    <dimen name="home_info_date">8sp</dimen>
-    <dimen name="home_info_speed">12sp</dimen>
+    <dimen name="home_info_time">18sp</dimen>
+    <dimen name="home_info_date">10sp</dimen>
+    <dimen name="home_info_speed">15sp</dimen>
     <dimen name="home_info_gap_wide">6dp</dimen>
     <dimen name="home_info_min_text">60dp</dimen>
     <dimen name="home_widget_padding">2dp</dimen>
@@ -89,4 +89,7 @@
     <!-- The network name, and the icon the main button leads with (the size of its label). -->
     <dimen name="home_wifi_name_text">13sp</dimen>
     <dimen name="home_cta_icon">15dp</dimen>
+    <!-- Bike fork: the ride dashboard's status row (battery, WiFi, Bluetooth). -->
+    <dimen name="home_info_status_text">10sp</dimen>
+    <dimen name="home_info_status_icon">13dp</dimen>
 </resources>
