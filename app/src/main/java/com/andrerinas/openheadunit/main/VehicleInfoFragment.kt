@@ -278,58 +278,14 @@ class VehicleInfoFragment : Fragment() {
             }
         ))
 
-        val vehicleTypeOptions = listOf(
-            getString(R.string.vehicle_type_car),
-            getString(R.string.vehicle_type_truck),
-            getString(R.string.vehicle_type_motorcycle)
-        )
-
-        items.add(SettingItem.SegmentedButtonSettingEntry(
+        // Bike fork: a motorcycle is the only vehicle type, so it is shown, not picked. The car's
+        // Bluetooth (which switched a session to a car) and right-hand drive are removed; a
+        // right-hand drive already saved keeps its side.
+        items.add(SettingItem.SettingEntry(
             stableId = "vehicleType",
             nameResId = R.string.vehicle_type_label,
-            helpResId = R.string.vehicle_type_help,
-            options = vehicleTypeOptions,
-            selectedIndex = VehicleTypePolicy.indexOf(pendingVehicleType ?: VehicleTypePolicy.CAR),
-            onOptionSelected = { index ->
-                pendingVehicleType = VehicleTypePolicy.atIndex(index)
-                checkChanges()
-                updateSettingsList()
-            }
-        ))
-
-        // The microphone setting can override the pick, so say so rather than show a choice that is
-        // not what goes on the wire.
-        if (VehicleTypePolicy.isOverriddenByMicrophone(
-                pendingVehicleType ?: VehicleTypePolicy.CAR, settings.useHeadUnitMicrophone)) {
-            items.add(SettingItem.InfoBanner(
-                stableId = "vehicleTypeForcedByMicrophone",
-                textResId = R.string.vehicle_type_forced_by_microphone
-            ))
-        }
-
-        // One unit, two vehicles: the car's own Bluetooth overrides the pick above while it is there.
-        items.add(SettingItem.SettingEntry(
-            stableId = "vehicleCarBluetooth",
-            nameResId = R.string.vehicle_car_bt_label,
-            value = BluetoothDevicePicker.summaryFor(requireContext(), pendingCarBtMacs)
-                ?: getString(R.string.bt_device_not_set),
-            onClick = { showCarBluetoothPicker() }
-        ))
-        items.add(SettingItem.InfoBanner(
-            stableId = "vehicleCarBluetoothNote",
-            textResId = R.string.vehicle_car_bt_note
-        ))
-
-        items.add(SettingItem.ToggleSettingEntry(
-            stableId = "rightHandDrive",
-            nameResId = R.string.right_hand_drive,
-            descriptionResId = R.string.right_hand_drive_description,
-            helpResId = R.string.right_hand_drive_help,
-            isChecked = pendingRightHandDrive!!,
-            onCheckedChanged = { isChecked ->
-                pendingRightHandDrive = isChecked
-                checkChanges()
-            }
+            value = getString(R.string.vehicle_type_motorcycle),
+            onClick = { }
         ))
 
         items.add(SettingItem.CategoryHeader("headUnit", R.string.category_head_unit))

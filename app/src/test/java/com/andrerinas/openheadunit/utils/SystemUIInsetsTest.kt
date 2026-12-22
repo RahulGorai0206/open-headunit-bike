@@ -320,9 +320,8 @@ class SystemUIInsetsTest {
         val input = response.servicesList.single { it.id == Channel.ID_INP }.inputSourceService
         assertEquals(width, input.touchscreen.width)
         assertEquals(height, input.touchscreen.height)
-        assertTrue(input.hasTouchpad())
-        assertEquals(width, input.touchpad.width)
-        assertEquals(height, input.touchpad.height)
+        // Bike fork: the rotary controller, which brought the touchpad with it, is removed.
+        assertFalse(input.hasTouchpad())
     }
 
     private fun assertProjection(left: Int, top: Int, right: Int, bottom: Int) {

@@ -28,8 +28,8 @@ object VehicleTypePolicy {
      */
     const val DEFAULT = MOTORCYCLE
 
-    /** The types a user can choose, in the order the picker shows them. */
-    val SELECTABLE = listOf(CAR, TRUCK, MOTORCYCLE)
+    /** The types a user can choose. Bike fork: a motorcycle only; Car and Truck are removed. */
+    val SELECTABLE = listOf(MOTORCYCLE)
 
     /** What to announce. A head unit that will not record has to claim a motorcycle. */
     fun vehicleType(selected: Int, headUnitMicEnabled: Boolean): Int =
@@ -39,10 +39,10 @@ object VehicleTypePolicy {
     fun isOverriddenByMicrophone(selected: Int, headUnitMicEnabled: Boolean): Boolean =
         vehicleType(selected, headUnitMicEnabled) != sanitised(selected)
 
-    /** A stored value that is not one of ours reads as a car, the same as sending nothing. */
-    fun sanitised(vehicleType: Int): Int = if (vehicleType in SELECTABLE) vehicleType else CAR
+    /** Any stored value reads as a motorcycle: an old Car or Truck pick included. */
+    fun sanitised(vehicleType: Int): Int = if (vehicleType in SELECTABLE) vehicleType else MOTORCYCLE
 
     fun indexOf(vehicleType: Int): Int = SELECTABLE.indexOf(sanitised(vehicleType))
 
-    fun atIndex(index: Int): Int = SELECTABLE.getOrElse(index) { CAR }
+    fun atIndex(index: Int): Int = SELECTABLE.getOrElse(index) { MOTORCYCLE }
 }

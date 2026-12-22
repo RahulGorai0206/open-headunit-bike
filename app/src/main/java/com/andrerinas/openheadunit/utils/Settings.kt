@@ -980,13 +980,14 @@ class Settings(private val context: Context) {
         set(value) { prefs.edit().putBoolean("keep-dummy-vpn-during-session", value).apply() }
 
     /** Opens a plugged-in CarPlay box instead of ignoring it. Off until a real box and iPhone pass. */
+    // Bike fork: CarPlay is removed, so it reads as off whatever an old backup stored.
     var carPlayBoxEnabled: Boolean
-        get() = prefs.getBoolean("carplay-box-enabled", false)
+        get() = false
         set(value) { prefs.edit().putBoolean("carplay-box-enabled", value).apply() }
 
     /** Opens an iPhone itself, with no box. Off until an iPhone round passes. */
     var carPlayNativeEnabled: Boolean
-        get() = prefs.getBoolean("carplay-native-enabled", false)
+        get() = false
         set(value) { prefs.edit().putBoolean("carplay-native-enabled", value).apply() }
 
     /** Which network wireless CarPlay puts the iPhone on. WiFi Direct unless the user picks a named network. */
@@ -1406,8 +1407,9 @@ class Settings(private val context: Context) {
      * Empty leaves the pick alone. Read after unlock only, so no device-protected mirror.
      * See CarLinkPolicy.
      */
+    // Bike fork: no "car's Bluetooth", so no session is ever switched to a car (CarLink).
     var carBluetoothDeviceMacs: Set<String>
-        get() = prefs.getStringSet("vehicle-car-bt-macs", null) ?: emptySet()
+        get() = emptySet()
         set(value) { prefs.edit().putStringSet("vehicle-car-bt-macs", value).apply() }
 
     var headUnitMake: String
@@ -1682,17 +1684,8 @@ class Settings(private val context: Context) {
     }
 
     var projectionPlatform: ProjectionPlatform
-        get() {
-            val stored = ProjectionPlatform.fromKey(prefs.getString("projection-platform", null))
-            if (stored != null) return stored
-            val migrated = if (carPlayNativeEnabled || carPlayBoxEnabled) {
-                ProjectionPlatform.BOTH
-            } else {
-                ProjectionPlatform.ANDROID_AUTO
-            }
-            projectionPlatform = migrated
-            return migrated
-        }
+        // Bike fork: Android Auto only; CarPlay is removed, whatever an old backup stored.
+        get() = ProjectionPlatform.ANDROID_AUTO
         set(value) {
             prefs.edit().putString("projection-platform", value.key).apply()
         }
@@ -1901,8 +1894,9 @@ class Settings(private val context: Context) {
         set(value) { prefs.edit().putBoolean("mic-echo-canceler", value).apply() }
 
     // Attach dummy Equalizer effect to AudioTrack/AudioMixer session to force HW DSP hardware routing
+    // Bike fork: a car stereo's DSP; removed.
     var attachHwDspEqualizer: Boolean
-        get() = prefs.getBoolean("attach_hw_dsp_equalizer", false)
+        get() = false
         set(value) { prefs.edit().putBoolean("attach_hw_dsp_equalizer", value).apply() }
 
     var micNoiseSuppressor: Boolean
@@ -3090,8 +3084,9 @@ class Settings(private val context: Context) {
             prefs.edit().putInt("app-theme", theme.value).apply()
         }
 
+    // Bike fork: a car's rotary knob; removed.
     var enableRotary: Boolean
-        get() = prefs.getBoolean("enable-rotary", false)
+        get() = false
         set(value) { prefs.edit().putBoolean("enable-rotary", value).apply() }
 
     var killOnDisconnect: Boolean
@@ -3460,8 +3455,9 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("native-aa-enable-bluetooth", false)
         set(value) = prefs.edit().putBoolean("native-aa-enable-bluetooth", value).apply()
 
+    // Bike fork: a car stereo's own apps; removed.
     var autoKillOemApps: Boolean
-        get() = prefs.getBoolean("auto-kill-oem-apps", false)
+        get() = false
         set(value) = prefs.edit().putBoolean("auto-kill-oem-apps", value).apply()
 
     // Carry the Native AA Bluetooth handshake over this unit's own Bluetooth module, through the

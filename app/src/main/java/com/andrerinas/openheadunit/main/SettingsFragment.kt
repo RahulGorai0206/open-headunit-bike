@@ -3519,7 +3519,9 @@ class SettingsFragment : Fragment() {
             ))
         }
 
-        fullSettingsList = items
+        // Bike fork: the car-only rows go (BikeSettingsPolicy).
+        fullSettingsList = com.andrerinas.openheadunit.main.settings.BikeSettingsPolicy.visible(
+            items, idOf = { it.stableId }, isHeader = { it is SettingItem.CategoryHeader })
         renderSettings(scrollState)
     }
 

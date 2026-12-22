@@ -15,7 +15,8 @@ class CarLinkPolicyTest {
     fun `with no car Bluetooth named the pick is all there is`() {
         assertFalse(CarLinkPolicy.isCar(named = false, up = true, sinceSeenMs = 0))
         assertEquals(moto, CarLinkPolicy.vehicleType(moto, isCar = false))
-        assertEquals(car, CarLinkPolicy.vehicleType(car, isCar = false))
+        // Bike fork: an old Car pick reads as a motorcycle.
+        assertEquals(moto, CarLinkPolicy.vehicleType(car, isCar = false))
     }
 
     @Test
@@ -56,7 +57,7 @@ class CarLinkPolicyTest {
     }
 
     @Test
-    fun `a stored value that is not a type reads as a car`() {
-        assertEquals(car, CarLinkPolicy.vehicleType(99, isCar = false))
+    fun `a stored value that is not a type reads as a motorcycle`() {
+        assertEquals(moto, CarLinkPolicy.vehicleType(99, isCar = false))
     }
 }

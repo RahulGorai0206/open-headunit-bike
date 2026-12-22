@@ -8,13 +8,13 @@ class DeviceSpecificHeadUnitSettings(context: Context) {
     private val preferences = context.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE)
 
     var modelKey: String
-        get() = preferences.getString(KEY_MODEL, null) ?: "none"
+        // Bike fork: the fixes for car head-unit models are removed, so no model is ever picked.
+        get() = "none"
         set(value) {
             preferences.edit().putString(KEY_MODEL, value).apply()
         }
 
-    fun isEnabled(hack: DeviceHackDefinition): Boolean =
-        preferences.getBoolean(hack.preferenceKey, false)
+    fun isEnabled(hack: DeviceHackDefinition): Boolean = false
 
     fun setEnabled(hack: DeviceHackDefinition, enabled: Boolean) {
         preferences.edit().putBoolean(hack.preferenceKey, enabled).apply()

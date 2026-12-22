@@ -10,6 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Ignore
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
@@ -163,6 +164,7 @@ class SettingsPendingCopyTest {
         assertFalse(fields().any { it.name == "advancedSettings" })
     }
 
+    @Ignore("Bike fork: CarPlay is removed; its switches are pinned off")
     @Test fun `the CarPlay box switch is off by default and a save writes it only when changed`() {
         val settings = newSettings()
         assertFalse(settings.carPlayBoxEnabled)

@@ -690,7 +690,7 @@
     <string name="auto_start_settings">Auto-start settings</string>
     <string name="auto_start_settings_description">Configure when the app starts automatically.</string>
     <string name="auto_start_oem_warning">This device may require enabling auto-start and removing battery optimization or background restrictions for this app.\n\nOn head units with Quick Boot (fast boot), auto-start may not work. Look for \"DuraSpeed\" in your system settings and enable this app there. On some head units, DuraSpeed is hidden and you may need an app like \"Hidden Settings\" to find it. If you don\'t have DuraSpeed, try disabling Quick Boot.</string>
-    <string name="car_launcher_autostart_info">Open Headunit is configured as your car launcher. It starts automatically on system boot.</string>
+    <string name="car_launcher_autostart_info">Open Headunit is set as your home screen. It starts automatically on system boot.</string>
     <string name="auto_start_on_boot_label">Start on boot</string>
     <string name="auto_start_on_boot_description">Open the app automatically when the device starts up. Requires \'Display over other apps\' permission on Android 10+.</string>
     <string name="auto_start_on_boot_background_label">Wait in the background</string>
@@ -852,9 +852,9 @@
     <string name="device_specific_pause_projection_reverse_summary">Pause Android Auto while the car is in Reverse.</string>
     <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto stays behind the rear camera while the car is in Reverse and comes back after it. The fix needs the unit\'s MainUI service.</string>
     <string name="device_specific_pause_projection_reverse_help">While the car is in Reverse, the app releases Android Auto video focus so the rear camera can show. When Reverse ends, the projection comes back. The app reads the gear from the unit\'s MCU, so the fix works only where the app can reach the MCU.</string>
-    <string name="pref_enable_car_launcher_title">Use as Car Launcher</string>
+    <string name="pref_enable_car_launcher_title">Use as Home Screen</string>
     <string name="pref_enable_car_launcher_summary">Open the app from the Home button.</string>
-    <string name="pref_enable_car_launcher_help">Registers Open Headunit as a Home screen app, so it opens when the car or headunit Home button is pressed.</string>
+    <string name="pref_enable_car_launcher_help">Registers Open Headunit as a Home screen app, so it opens when this unit\'s Home button is pressed.</string>
     <string name="pref_set_default_launcher_title">Default Home App</string>
     <string name="pref_set_default_launcher_help">Shows if this app is the default Home app of this unit. Tap it to ask the system to make this app the default. The Home button opens this app only while it is the default.</string>
     <string name="pref_default_launcher_status_active">Active (Tap to manage)</string>

@@ -14,24 +14,24 @@ class VehicleTypePolicyTest {
     }
 
     @Test
-    fun `a head unit that records announces what the user picked`() {
-        assertEquals(VehicleTypePolicy.CAR, VehicleTypePolicy.vehicleType(VehicleTypePolicy.CAR, true))
-        assertEquals(VehicleTypePolicy.TRUCK, VehicleTypePolicy.vehicleType(VehicleTypePolicy.TRUCK, true))
-        assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.vehicleType(VehicleTypePolicy.MOTORCYCLE, true))
+    fun `a motorcycle is the only type left to pick`() {
+        assertEquals(listOf(VehicleTypePolicy.MOTORCYCLE), VehicleTypePolicy.SELECTABLE)
     }
 
     @Test
-    fun `a head unit that will not record claims to be a motorcycle whatever the user picked`() {
-        // Any other claim is refused by the phone once the microphone service is withheld.
-        assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.vehicleType(VehicleTypePolicy.CAR, false))
-        assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.vehicleType(VehicleTypePolicy.TRUCK, false))
+    fun `an old Car or Truck pick is announced as a motorcycle`() {
+        listOf(true, false).forEach { mic ->
+            assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.vehicleType(VehicleTypePolicy.CAR, mic))
+            assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.vehicleType(VehicleTypePolicy.TRUCK, mic))
+            assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.vehicleType(VehicleTypePolicy.MOTORCYCLE, mic))
+        }
     }
 
     @Test
-    fun `a stored value that is not one of ours reads as a car`() {
-        assertEquals(VehicleTypePolicy.CAR, VehicleTypePolicy.sanitised(0))
-        assertEquals(VehicleTypePolicy.CAR, VehicleTypePolicy.sanitised(9))
-        assertEquals(VehicleTypePolicy.CAR, VehicleTypePolicy.vehicleType(0, true))
+    fun `any stored value reads as a motorcycle`() {
+        assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.sanitised(0))
+        assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.sanitised(9))
+        assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.vehicleType(0, true))
     }
 
     @Test
@@ -40,8 +40,8 @@ class VehicleTypePolicyTest {
             assertEquals(index, VehicleTypePolicy.indexOf(type))
             assertEquals(type, VehicleTypePolicy.atIndex(index))
         }
-        assertEquals(VehicleTypePolicy.CAR, VehicleTypePolicy.atIndex(-1))
-        assertEquals(VehicleTypePolicy.CAR, VehicleTypePolicy.atIndex(3))
+        assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.atIndex(-1))
+        assertEquals(VehicleTypePolicy.MOTORCYCLE, VehicleTypePolicy.atIndex(3))
     }
 
     @Test
@@ -53,12 +53,10 @@ class VehicleTypePolicyTest {
     }
 
     @Test
-    fun `the microphone note shows only when the pick is overridden`() {
-        assertTrue(VehicleTypePolicy.isOverriddenByMicrophone(VehicleTypePolicy.CAR, headUnitMicEnabled = false))
-        assertTrue(VehicleTypePolicy.isOverriddenByMicrophone(VehicleTypePolicy.TRUCK, headUnitMicEnabled = false))
-        assertFalse(VehicleTypePolicy.isOverriddenByMicrophone(VehicleTypePolicy.MOTORCYCLE, headUnitMicEnabled = false))
-        VehicleTypePolicy.SELECTABLE.forEach {
-            assertFalse(VehicleTypePolicy.isOverriddenByMicrophone(it, headUnitMicEnabled = true))
+    fun `the microphone never overrides the pick, since it is always a motorcycle`() {
+        listOf(VehicleTypePolicy.CAR, VehicleTypePolicy.TRUCK, VehicleTypePolicy.MOTORCYCLE).forEach { type ->
+            assertFalse(VehicleTypePolicy.isOverriddenByMicrophone(type, headUnitMicEnabled = false))
+            assertFalse(VehicleTypePolicy.isOverriddenByMicrophone(type, headUnitMicEnabled = true))
         }
     }
 }

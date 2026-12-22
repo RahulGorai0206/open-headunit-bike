@@ -144,12 +144,14 @@
                         android:text="@string/projection_platform_android_auto" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/onb_platform_carplay"
+                        android:visibility="gone"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/projection_platform_carplay" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/onb_platform_both"
+                        android:visibility="gone"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -1089,6 +1091,7 @@
                     app:selectionRequired="true">
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/onb_vehicle_type_car"
+                        android:visibility="gone"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -1096,6 +1099,7 @@
                         android:text="@string/vehicle_type_car" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/onb_vehicle_type_truck"
+                        android:visibility="gone"
                         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"

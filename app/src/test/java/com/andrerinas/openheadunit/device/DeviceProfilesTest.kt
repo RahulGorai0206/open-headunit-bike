@@ -7,6 +7,7 @@ import com.andrerinas.openheadunit.utils.TsMainUiAudioChannel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Ignore
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
@@ -26,6 +27,7 @@ class DeviceProfilesTest {
         assertTrue(DeviceProfiles.enabledHacks(mock(), settings).isEmpty())
     }
 
+    @Ignore("Bike fork: car head-unit model fixes are removed; their settings are pinned off")
     @Test
     fun `legacy Adayo preferences remain readable and independently switchable`() {
         val store = mutableMapOf<String, Any>(
@@ -48,6 +50,7 @@ class DeviceProfilesTest {
         assertTrue(DeviceProfiles.enabledHacks(mock(), settings).isEmpty())
     }
 
+    @Ignore("Bike fork: car head-unit model fixes are removed; their settings are pinned off")
     @Test
     fun `Lynk and Co wifi fix is off by default and does not wait for a projection`() {
         val store = mutableMapOf<String, Any>()
@@ -67,6 +70,7 @@ class DeviceProfilesTest {
     }
 
     // #1379: the request moves some units off car Bluetooth, so it needs the profile and its switch.
+    @Ignore("Bike fork: car head-unit model fixes are removed; their settings are pinned off")
     @Test
     fun `Tengshi speaker request is off by default and follows its switch before any projection`() {
         val store = mutableMapOf<String, Any>()
@@ -88,6 +92,7 @@ class DeviceProfilesTest {
         }
     }
 
+    @Ignore("Bike fork: car head-unit model fixes are removed; their settings are pinned off")
     @Test
     fun `Tengshi reverse hold is off by default and runs at service scope`() {
         val store = mutableMapOf<String, Any>()
@@ -100,6 +105,7 @@ class DeviceProfilesTest {
         assertTrue(store["device-specific-tengshi-pause-projection-on-reverse"] as Boolean)
     }
 
+    @Ignore("Bike fork: car head-unit model fixes are removed; their settings are pinned off")
     @Test
     fun `Tengshi hold counts only while its model is selected`() {
         val store = mutableMapOf<String, Any>(

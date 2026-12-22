@@ -52,6 +52,7 @@ src/main/libs/armeabi/usb_reset
 
 # Cmake
 CMakeCache.txt
+*.salive
 CMakeFiles
 CMakeScripts
 Makefile
