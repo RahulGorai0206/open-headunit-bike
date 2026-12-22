@@ -10,7 +10,7 @@ Open Headunit Bike turns an old Android phone into an Android Auto screen for a 
 
 It is a fork of [Open Headunit](https://github.com/andreknieriem/open-headunit) by André Rinas, itself a revived version of Michael Reid's original [headunit](https://github.com/mikereidis/headunit). This fork keeps Android Auto and drops everything that only makes sense in a car.
 
-**Contents:** [What's different](#whats-different-from-open-headunit) · [Two-wheeler routes](#two-wheeler-routes-in-google-maps) · [Install](#install) · [Connecting](#connecting) · [On the ride](#on-the-ride) · [Known issues](#known-issues) · [Building](#building) · [Credits](#credits)
+**Contents:** [What's different](#whats-different-from-open-headunit) · [Two-wheeler routes](#two-wheeler-routes-in-google-maps) · [Install](#install) · [Backing up Android Auto](#backing-up-android-auto) · [Connecting](#connecting) · [On the ride](#on-the-ride) · [Known issues](#known-issues) · [Building](#building) · [Credits](#credits)
 
 ## What's different from Open Headunit
 
@@ -52,6 +52,22 @@ The fork keeps the original package name, `com.andrerinas.headunitrevived`, but 
 Android Auto on your main phone may treat the reinstalled unit as a new head unit. If it keeps trying an old address, forget the unit in Android Auto on the phone and connect again.
 
 Runs on Android 4.1 and newer. Android Auto has to be installed on the **main** phone.
+
+## Backing up Android Auto
+
+Android Auto updates (beta builds especially) sometimes break wireless projection. Before an update, keep a copy of the version that works, taken from your own phone. Android Auto comes as a base APK plus split APKs, and all of them are needed to install it again.
+
+With the phone connected over adb:
+```bash
+mkdir -p ~/android-auto-backup && cd ~/android-auto-backup && adb shell pm path com.google.android.projection.gearhead | sed 's/^package://' | tr -d '\r' | while read f; do adb pull "$f" .; done && shasum -a 256 *.apk > SHA256SUMS.txt
+```
+
+To restore it, install all the files together. `-d` allows going back to an older version over adb; if the phone still refuses, uninstall the newer Android Auto updates first:
+```bash
+cd ~/android-auto-backup && adb install-multiple -r -d *.apk
+```
+
+The split APKs match the phone they came from (CPU, screen density, language), so restore them on the same kind of phone. Android Auto is Google's app: keep these files for yourself (for example in a private repository or a draft release, which only you can see) and do not publish them.
 
 ## Connecting
 
