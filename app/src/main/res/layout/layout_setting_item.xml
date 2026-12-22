@@ -100,6 +100,7 @@
         tools:text="USB" />
 
     <ImageView
+        android:id="@+id/settingChevron"
         android:layout_width="@dimen/settings_row_icon_size"
         android:layout_height="@dimen/settings_row_icon_size"
         android:layout_marginStart="8dp"

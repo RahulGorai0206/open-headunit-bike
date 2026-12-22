@@ -95,6 +95,18 @@
                     android:layout_height="0dp"
                     android:layout_weight="1" />
 
+                <!-- Connect: switches WiFi and Bluetooth back on and starts looking for the phone. -->
+                <LinearLayout
+                    android:id="@+id/connect_all_button"
+                    style="@style/HomeTile">
+                    <ImageView
+                        style="@style/HomeTileIcon"
+                        app:srcCompat="@drawable/ic_radios_on_white" />
+                    <com.andrerinas.openheadunit.view.WordFitTextView
+                        style="@style/HomeTileLabel.Wrap"
+                        android:text="@string/home_tile_connect_all" />
+                </LinearLayout>
+
                 <!-- Disconnect all: stops the search and switches WiFi and Bluetooth off. Last in
                      the list, so it sits right above All. -->
                 <LinearLayout

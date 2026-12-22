@@ -32,4 +32,26 @@ class RadioShutdownPolicyTest {
         assertTrue(RadioShutdownPolicy.COMMAND.contains("svc wifi disable"))
         assertTrue(RadioShutdownPolicy.COMMAND.contains("svc bluetooth disable"))
     }
+
+    @Test
+    fun `switching on is done when both read on`() {
+        assertEquals(RadioShutdownPolicy.Outcome.AllOff,
+            RadioShutdownPolicy.onOutcome(routeAvailable = true, wifiOn = true, bluetoothOn = true))
+    }
+
+    @Test
+    fun `switching on names a radio still off`() {
+        assertEquals(
+            RadioShutdownPolicy.Outcome.StillOn(listOf(RadioShutdownPolicy.Radio.WIFI)),
+            RadioShutdownPolicy.onOutcome(routeAvailable = true, wifiOn = false, bluetoothOn = true)
+        )
+        assertEquals(RadioShutdownPolicy.Outcome.NoRoute,
+            RadioShutdownPolicy.onOutcome(routeAvailable = false, wifiOn = true, bluetoothOn = true))
+    }
+
+    @Test
+    fun `the on command switches both radios on`() {
+        assertTrue(RadioShutdownPolicy.ON_COMMAND.contains("svc wifi enable"))
+        assertTrue(RadioShutdownPolicy.ON_COMMAND.contains("svc bluetooth enable"))
+    }
 }

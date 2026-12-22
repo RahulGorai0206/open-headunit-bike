@@ -92,7 +92,7 @@ object HomeUiHelper {
 
     private val scaledTiles = listOf(
         R.id.usb_button, R.id.wifi_button, R.id.self_mode_button, R.id.settings_button, R.id.exit_button,
-        R.id.sidebar_apps_button, R.id.disconnect_all_button,
+        R.id.sidebar_apps_button, R.id.disconnect_all_button, R.id.connect_all_button,
         // The scroll view keeps the tiles' width, so it scales with them.
         R.id.home_bar_scroll
     )
@@ -103,7 +103,7 @@ object HomeUiHelper {
      */
     private val fittedTiles = listOf(
         R.id.usb_button, R.id.wifi_button, R.id.self_mode_button, R.id.settings_button, R.id.exit_button,
-        R.id.sidebar_apps_button, R.id.disconnect_all_button,
+        R.id.sidebar_apps_button, R.id.disconnect_all_button, R.id.connect_all_button,
         R.id.home_bar_scroll
     )
 
@@ -394,8 +394,10 @@ object HomeUiHelper {
         }
 
         // Color on the bar means a connection, so Settings stays neutral.
-        rootView.findViewById<ViewGroup>(R.id.disconnect_all_button)?.let {
-            paintTile(it, tileBackground(context, palette), palette.text, palette.text)
+        listOf(R.id.connect_all_button, R.id.disconnect_all_button).forEach { id ->
+            rootView.findViewById<ViewGroup>(id)?.let {
+                paintTile(it, tileBackground(context, palette), palette.text, palette.text)
+            }
         }
         val settingsTile = rootView.findViewById<ViewGroup>(R.id.settings_button) ?: return
         paintTile(settingsTile, tileBackground(context, palette), palette.text, palette.text)
@@ -492,7 +494,8 @@ object HomeUiHelper {
             } ?: return@maxOfOrNull tilePx
             val name = label.getTag(R.id.home_tile_name) as? CharSequence ?: label.text
             val connection = tile.id != R.id.settings_button && tile.id != R.id.exit_button &&
-                tile.id != R.id.sidebar_apps_button && tile.id != R.id.disconnect_all_button
+                tile.id != R.id.sidebar_apps_button && tile.id != R.id.disconnect_all_button &&
+                tile.id != R.id.connect_all_button
             val texts = if (connection) listOf(name) + states else listOf(name)
             label.tileWidthForWholeWords(texts, tilePx, maxPx)
         } ?: tilePx

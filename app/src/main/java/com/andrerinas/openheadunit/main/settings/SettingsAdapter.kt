@@ -40,6 +40,8 @@ sealed class SettingItem {
         @StringRes val descriptionResId: Int? = null,
         /** The text the (?) opens. */
         @StringRes val helpResId: Int? = null,
+        /** False for a row that only shows a value: no arrow, and nothing happens on a tap. */
+        val opensSomething: Boolean = true,
         val onClick: (settingId: String) -> Unit // Callback when the setting is clicked
     ) : SettingItem()
 
@@ -293,6 +295,7 @@ class SettingsAdapter : ListAdapter<SettingItem, RecyclerView.ViewHolder>(Settin
         private val settingDescription: TextView = itemView.findViewById(R.id.settingDescription)
         private val settingValue: TextView = itemView.findViewById(R.id.settingValue)
         private val settingValueInline: TextView = itemView.findViewById(R.id.settingValueInline)
+        private val settingChevron: View = itemView.findViewById(R.id.settingChevron)
 
         fun bind(setting: SettingItem.SettingEntry) {
             if (setting.nameOverride != null) settingName.text = setting.nameOverride
@@ -312,8 +315,15 @@ class SettingsAdapter : ListAdapter<SettingItem, RecyclerView.ViewHolder>(Settin
             settingValue.text = if (inline) "" else setting.value
             settingValue.visibility = if (inline || setting.value.isBlank()) View.GONE else View.VISIBLE
             itemView.alpha = if (setting.isEnabled) 1.0f else 0.5f
-            itemView.isClickable = setting.isEnabled
-            itemView.setOnClickListener { if (setting.isEnabled) setting.onClick(setting.stableId) }
+            settingChevron.visibility = if (setting.opensSomething) View.VISIBLE else View.GONE
+            if (setting.opensSomething) {
+                itemView.isClickable = setting.isEnabled
+                itemView.setOnClickListener { if (setting.isEnabled) setting.onClick(setting.stableId) }
+            } else {
+                // A value to read, not a button: no ripple, no tap.
+                itemView.setOnClickListener(null)
+                itemView.isClickable = false
+            }
         }
     }
 

@@ -2055,6 +2055,10 @@
     <string name="home_action_connect_wifi">Connect over WiFi</string>
     <string name="home_action_disconnect_all">Disconnect all</string>
     <string name="home_tile_disconnect_all">Disconnect</string>
+    <string name="home_tile_connect_all">Connect</string>
+    <string name="home_connect_all_done">WiFi and Bluetooth are on, looking for your phone</string>
+    <string name="home_connect_all_partly">Could not switch on: %1$s</string>
+    <string name="home_connect_all_manual">Switch WiFi and Bluetooth on here: this unit needs root or its own ADB to do it</string>
     <string name="home_disconnect_all_done">WiFi and Bluetooth are off</string>
     <string name="home_disconnect_all_partly">Stopped. Could not switch off: %1$s</string>
     <string name="home_disconnect_all_manual">Stopped. Switch WiFi and Bluetooth off here: this unit needs root or its own ADB to do it</string>

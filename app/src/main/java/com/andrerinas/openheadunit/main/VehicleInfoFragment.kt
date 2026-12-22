@@ -285,6 +285,7 @@ class VehicleInfoFragment : Fragment() {
             stableId = "vehicleType",
             nameResId = R.string.vehicle_type_label,
             value = getString(R.string.vehicle_type_motorcycle),
+            opensSomething = false,
             onClick = { }
         ))
 

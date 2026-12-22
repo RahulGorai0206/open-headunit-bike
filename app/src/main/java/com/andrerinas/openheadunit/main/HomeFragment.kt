@@ -131,6 +131,7 @@ class HomeFragment : Fragment() {
     private var primaryAction: View? = null
     private var primaryCancel: View? = null
     private var disconnectAllButton: View? = null
+    private var connectAllButton: View? = null
     private lateinit var favoriteSlots: List<View>
     private var decision: HomePrimaryPolicy.Decision? = null
     private var cachedPalette: HomeUiHelper.Palette? = null
@@ -238,6 +239,7 @@ class HomeFragment : Fragment() {
         primaryAction = container.findViewById(R.id.home_primary_action)
         primaryCancel = container.findViewById(R.id.home_primary_cancel)
         disconnectAllButton = container.findViewById(R.id.disconnect_all_button)
+        connectAllButton = container.findViewById(R.id.connect_all_button)
         favoriteSlots = HomeUiHelper.favoriteSlotIds.mapNotNull { container.findViewById(it) }
         pageCount = 1
         widgetRowOverflows = false
@@ -689,6 +691,42 @@ class HomeFragment : Fragment() {
                 }
                 is RadioShutdownPolicy.Outcome.NoRoute -> {
                     ToastUtils.showToast(ctx, getString(R.string.home_disconnect_all_manual), Toast.LENGTH_LONG, force = true)
+                    openRadioPanel(ctx)
+                }
+            }
+        }
+    }
+
+    /**
+     * Connect: the reverse of Disconnect. Switches WiFi and Bluetooth back on ([RadioShutdown]),
+     * then starts the same connection the main button would. Without root or local ADB the system
+     * panel opens for the user to switch them on.
+     */
+    private fun onConnectAllClicked() {
+        AppLog.i("HomeFragment: Connect pressed")
+        val appContext = requireContext().applicationContext
+        connectAllButton?.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            val outcome = try {
+                RadioShutdown.switchOn(appContext)
+            } finally {
+                connectAllButton?.isEnabled = true
+            }
+            val ctx = context ?: return@launch
+            when (outcome) {
+                is RadioShutdownPolicy.Outcome.AllOff -> {
+                    ToastUtils.showToast(ctx, getString(R.string.home_connect_all_done), Toast.LENGTH_SHORT, force = true)
+                    onPrimaryActionClicked()
+                }
+                is RadioShutdownPolicy.Outcome.StillOn -> {
+                    val names = outcome.radios.joinToString(", ") {
+                        if (it == RadioShutdownPolicy.Radio.WIFI) "WiFi" else "Bluetooth"
+                    }
+                    ToastUtils.showToast(ctx, getString(R.string.home_connect_all_partly, names), Toast.LENGTH_LONG, force = true)
+                    openRadioPanel(ctx)
+                }
+                is RadioShutdownPolicy.Outcome.NoRoute -> {
+                    ToastUtils.showToast(ctx, getString(R.string.home_connect_all_manual), Toast.LENGTH_LONG, force = true)
                     openRadioPanel(ctx)
                 }
             }
@@ -1936,6 +1974,7 @@ class HomeFragment : Fragment() {
         primaryAction?.setOnClickListener { onPrimaryActionClicked() }
         primaryCancel?.setOnClickListener { onPrimaryCancelClicked() }
         disconnectAllButton?.setOnClickListener { onDisconnectAllClicked() }
+        connectAllButton?.setOnClickListener { onConnectAllClicked() }
         favoriteSlots.forEachIndexed { slot, slotView ->
             slotView.setOnClickListener { onFavoriteClicked(slot) }
             slotView.setOnLongClickListener { showFavoriteMenu(slot, it) }
